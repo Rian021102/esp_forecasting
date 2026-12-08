@@ -1,0 +1,10 @@
+deviation,alarm_days,failure_within_30d_pct,failure_lift
+Sudden high-amp spike & trip,2,50.0,9.05
+Step up above normal,87,35.6,6.45
+Erratic spikes & drops (hashy band),92,23.9,4.33
+Erratic high spikes,241,11.2,2.03
+Other deviation,182,6.6,1.19
+Sharp drop + flat low band,51,5.9,1.07
+Gradual decline to underload,28,0.0,0.0
+Gradual rise to overload,2,0.0,0.0
+Sawtooth / cycling,3,0.0,0.0

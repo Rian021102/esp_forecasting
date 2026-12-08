@@ -8,24 +8,26 @@
   },
   "results": {
     "lstm_autoencoder": {
-      "auc_score_1to30d_vs_healthy": 0.554,
+      "auc_score_1to30d_vs_healthy": 0.546,
       "events": 105,
       "recall_30d": 0.095,
-      "median_lead_days": 22.5,
-      "false_alarms_per_well_year": 0.38,
-      "alarm_day_rate_healthy": 0.0169,
+      "median_lead_days": 22.0,
+      "false_alarms_per_well_year": 0.35,
+      "alarm_day_rate_healthy": 0.0161,
       "error_lift_before_failure": {
-        "TEMP_INT": 45.08,
-        "AMP_PER_HZ": 23.74,
-        "TEMP_MOT": 21.39,
-        "FREQUENCY": 21.19,
-        "PRESS_DESC": 20.63,
-        "PUMP_DP": 15.48,
-        "AMP_RATIO": 14.93,
-        "VIBRATION": 12.72,
-        "CURRENT": 8.9,
-        "PRESS_INT": 6.58,
-        "OFF": 2.09
+        "TEMP_INT": 49.87,
+        "LOAD_IDX": 30.19,
+        "AMP_PER_HZ": 29.09,
+        "FREQUENCY": 28.13,
+        "TEMP_MOT": 22.84,
+        "PRESS_DESC": 16.8,
+        "PUMP_DP": 16.03,
+        "AMP_RATIO": 15.43,
+        "VIBRATION": 11.06,
+        "PRESS_INT": 8.62,
+        "CURRENT": 6.8,
+        "OFF": 2.31,
+        "OUT_VOLT": 1.7
       }
     },
     "rule_amp_ratio_20pct": {

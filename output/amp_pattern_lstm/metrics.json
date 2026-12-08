@@ -1,0 +1,117 @@
+{
+  "config": {
+    "epochs": 40,
+    "folds": 5,
+    "seed": 42,
+    "labels_only": false
+  },
+  "windows": 47291,
+  "wells": 88,
+  "label_counts": {
+    "Normal operation": 26767,
+    "Other": 10934,
+    "Shutdown (off)": 6000,
+    "Erratic high spikes": 1683,
+    "Sawtooth / cycling": 1069,
+    "Gradual rise to overload trip": 325,
+    "Gradual decline to underload trip": 257,
+    "Erratic spikes & drops (hashy band)": 150,
+    "Sharp drop + flat low band": 48,
+    "Sudden high-amp spike & trip": 46,
+    "Periodic / rhythmic swings": 12
+  },
+  "cv_macro_f1_per_fold": [
+    0.586,
+    0.501,
+    0.426,
+    0.49,
+    0.425
+  ],
+  "cv_macro_f1": 0.485,
+  "cv_accuracy": 0.895,
+  "per_class": {
+    "Normal operation": {
+      "precision": 0.948,
+      "recall": 0.969,
+      "f1-score": 0.958,
+      "support": 26767.0
+    },
+    "Gradual decline to underload trip": {
+      "precision": 0.331,
+      "recall": 0.77,
+      "f1-score": 0.463,
+      "support": 257.0
+    },
+    "Sawtooth / cycling": {
+      "precision": 0.927,
+      "recall": 0.925,
+      "f1-score": 0.926,
+      "support": 1069.0
+    },
+    "Erratic spikes & drops (hashy band)": {
+      "precision": 0.243,
+      "recall": 0.12,
+      "f1-score": 0.161,
+      "support": 150.0
+    },
+    "Sharp drop + flat low band": {
+      "precision": 0.233,
+      "recall": 0.417,
+      "f1-score": 0.299,
+      "support": 48.0
+    },
+    "Gradual rise to overload trip": {
+      "precision": 0.261,
+      "recall": 0.492,
+      "f1-score": 0.342,
+      "support": 325.0
+    },
+    "Sudden high-amp spike & trip": {
+      "precision": 0.159,
+      "recall": 0.152,
+      "f1-score": 0.156,
+      "support": 46.0
+    },
+    "Erratic high spikes": {
+      "precision": 0.26,
+      "recall": 0.184,
+      "f1-score": 0.215,
+      "support": 1683.0
+    },
+    "Periodic / rhythmic swings": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 12.0
+    },
+    "Shutdown (off)": {
+      "precision": 0.991,
+      "recall": 0.994,
+      "f1-score": 0.992,
+      "support": 6000.0
+    },
+    "Other": {
+      "precision": 0.85,
+      "recall": 0.798,
+      "f1-score": 0.823,
+      "support": 10934.0
+    },
+    "macro avg": {
+      "precision": 0.473,
+      "recall": 0.529,
+      "f1-score": 0.485,
+      "support": 47291.0
+    },
+    "weighted avg": {
+      "precision": 0.894,
+      "recall": 0.895,
+      "f1-score": 0.893,
+      "support": 47291.0
+    }
+  },
+  "final_model_val_macro_f1": 0.526,
+  "not_observable": {
+    "Phase current imbalance": "data has one current channel, not I_A/I_B/I_C"
+  },
+  "base_rate_failure_30d": 0.05559704976192699
+}

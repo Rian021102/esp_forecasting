@@ -1,0 +1,12 @@
+,Normal operation,Gradual decline to underload trip,Sawtooth / cycling,Erratic spikes & drops (hashy band),Sharp drop + flat low band,Gradual rise to overload trip,Sudden high-amp spike & trip,Erratic high spikes,Periodic / rhythmic swings,Shutdown (off),Other
+Normal operation,25928,62,1,2,0,52,10,198,0,0,514
+Gradual decline to underload trip,33,198,0,0,0,0,0,6,0,0,20
+Sawtooth / cycling,1,0,989,0,0,0,0,7,0,23,49
+Erratic spikes & drops (hashy band),21,26,0,18,0,26,0,13,0,0,46
+Sharp drop + flat low band,0,3,0,0,20,0,0,1,0,0,24
+Gradual rise to overload trip,27,0,0,0,0,160,0,29,0,0,109
+Sudden high-amp spike & trip,10,9,0,0,0,0,7,0,0,0,20
+Erratic high spikes,504,51,1,9,6,65,0,309,0,0,738
+Periodic / rhythmic swings,0,3,0,0,0,0,0,2,0,0,7
+Shutdown (off),0,0,26,0,0,0,0,0,0,5963,11
+Other,812,247,50,45,60,309,27,625,0,34,8725

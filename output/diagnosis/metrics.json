@@ -1,0 +1,179 @@
+{
+  "thresholds": {
+    "K_LEVEL": 4.0,
+    "K_ERRATIC": 3.5,
+    "BAND_K": 4.0
+  },
+  "summary": {
+    "failures": 105,
+    "abnormal_within_30d_before": 27,
+    "share_flagged": 0.257,
+    "median_first_flag_days_before": 16.0,
+    "abnormal_day_rate_healthy": 0.0515,
+    "abnormal_episodes_per_well_year_healthy": 2.05,
+    "base_rate_failure_30d": 0.0552
+  },
+  "diagnosis_vs_failure": [
+    {
+      "diagnosis": "Heavier / viscous fluid: emulsion as water cut rises",
+      "days": 96,
+      "wells": 10,
+      "failure_within_30d_pct": 29.2,
+      "failure_lift": 5.28
+    },
+    {
+      "diagnosis": "Sand / solids slugging or intermittent rubbing (from current pattern only)",
+      "days": 145,
+      "wells": 23,
+      "failure_within_30d_pct": 24.8,
+      "failure_lift": 4.5
+    },
+    {
+      "diagnosis": "Motor cooling problem / overheating",
+      "days": 69,
+      "wells": 4,
+      "failure_within_30d_pct": 23.2,
+      "failure_lift": 4.2
+    },
+    {
+      "diagnosis": "Readings unlike this well's normal (no fault signature matched)",
+      "days": 353,
+      "wells": 25,
+      "failure_within_30d_pct": 17.0,
+      "failure_lift": 3.08
+    },
+    {
+      "diagnosis": "(Watch status)",
+      "days": 80,
+      "wells": 30,
+      "failure_within_30d_pct": 15.0,
+      "failure_lift": 2.72
+    },
+    {
+      "diagnosis": "Pump wear or tubing leak",
+      "days": 18,
+      "wells": 5,
+      "failure_within_30d_pct": 11.1,
+      "failure_lift": 2.01
+    },
+    {
+      "diagnosis": "Free gas interference",
+      "days": 36,
+      "wells": 11,
+      "failure_within_30d_pct": 11.1,
+      "failure_lift": 2.01
+    },
+    {
+      "diagnosis": "Surface power / supply-voltage fluctuation",
+      "days": 19,
+      "wells": 6,
+      "failure_within_30d_pct": 10.5,
+      "failure_lift": 1.91
+    },
+    {
+      "diagnosis": "Erratic loading (likely gas; unconfirmed)",
+      "days": 137,
+      "wells": 31,
+      "failure_within_30d_pct": 9.5,
+      "failure_lift": 1.72
+    },
+    {
+      "diagnosis": "Pump-off cycling with automatic restart",
+      "days": 578,
+      "wells": 19,
+      "failure_within_30d_pct": 8.8,
+      "failure_lift": 1.6
+    },
+    {
+      "diagnosis": "Underload: drawing less than a healthy pump would (cause unconfirmed)",
+      "days": 186,
+      "wells": 25,
+      "failure_within_30d_pct": 8.6,
+      "failure_lift": 1.56
+    },
+    {
+      "diagnosis": "Overload: drawing more than a healthy pump would (cause unconfirmed)",
+      "days": 275,
+      "wells": 24,
+      "failure_within_30d_pct": 7.3,
+      "failure_lift": 1.32
+    },
+    {
+      "diagnosis": "Free gas interference (from current pattern only)",
+      "days": 15,
+      "wells": 5,
+      "failure_within_30d_pct": 6.7,
+      "failure_lift": 1.21
+    },
+    {
+      "diagnosis": "Sand / solids or mechanical drag (bearing wear)",
+      "days": 30,
+      "wells": 5,
+      "failure_within_30d_pct": 6.7,
+      "failure_lift": 1.21
+    },
+    {
+      "diagnosis": "(Normal status)",
+      "days": 34960,
+      "wells": 88,
+      "failure_within_30d_pct": 5.0,
+      "failure_lift": 0.91
+    },
+    {
+      "diagnosis": "Gas lock or broken shaft / sheared coupling (from current pattern only)",
+      "days": 19,
+      "wells": 3,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Gas lock (pump vapour-locked, no flow past motor)",
+      "days": 11,
+      "wells": 4,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Broken shaft / sheared coupling",
+      "days": 2,
+      "wells": 2,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Discharge restriction: scale / paraffin / partly closed valve",
+      "days": 55,
+      "wells": 5,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Pump-off: inflow below pump capacity",
+      "days": 4,
+      "wells": 2,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Pump-off cycling with automatic restart (gas-lock cycling)",
+      "days": 5,
+      "wells": 1,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Heavier fluid (water cut, emulsion) or scale / paraffin (from current pattern only)",
+      "days": 7,
+      "wells": 2,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    },
+    {
+      "diagnosis": "Pump-off: inflow below pump capacity (from current pattern only)",
+      "days": 1,
+      "wells": 1,
+      "failure_within_30d_pct": 0.0,
+      "failure_lift": 0.0
+    }
+  ]
+}

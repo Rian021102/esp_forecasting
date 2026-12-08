@@ -9,8 +9,9 @@ Label: y = 1 on days 1..30 before a failure; y = 0 on healthy days (outside
 [-30, +60] of any failure). The failure day and the 60 days after it (workover,
 restart) are not trained or scored as negatives.
 
-Run esp_lstm_ae.py first (its out-of-fold errors in output/lstm_ae/scores.csv
-are used as features). Then:
+Run esp_lstm_ae.py and esp_amp_normal_lstm.py first (their out-of-fold scores in
+output/lstm_ae/scores.csv and output/amp_normal_lstm/scores.csv are used as
+features: autoencoder errors and the LSTM normal-current band). Then:
     python src/esp_failure_clf.py
 Outputs: output/failure_clf/{predictions.csv, events.csv, metrics.json,
 feature_importance.csv}, model/esp_failure_lgbm.txt
@@ -26,6 +27,7 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import GroupKFold
 
+import esp_amp_normal_lstm as nb
 import esp_ampcard as ac
 import esp_lstm_ae as ae
 
@@ -94,6 +96,24 @@ def add_ae_errors(df, f):
     return f
 
 
+def band_features(df, b):
+    """LSTM normal-current band features (esp_amp_normal_lstm) aligned to df."""
+    f = nb.band_features(b.sort_values(["WELL_ID", "DATE"]).reset_index(drop=True))
+    m = df[["WELL_ID", "DATE"]].merge(f, on=["WELL_ID", "DATE"], how="left")
+    m.index = df.index
+    return m.drop(columns=["WELL_ID", "DATE"])
+
+
+def add_band_oof(df, f):
+    """Training: out-of-fold band scores (each well scored by a model that never saw it)."""
+    p = nb.OUT / "scores.csv"
+    if not p.exists():
+        raise SystemExit("output/amp_normal_lstm/scores.csv not found: run "
+                         "src/esp_amp_normal_lstm.py first, or pass --no_band")
+    b = pd.read_csv(p, parse_dates=["DATE"])
+    return pd.concat([f, band_features(df, b)], axis=1)
+
+
 # ---------------------------------------------------------------------- inference
 META_PATH = ae.MODEL_DIR / "esp_failure_lgbm.json"
 
@@ -153,7 +173,7 @@ def ampcard_features(df, cards):
 # history (current <= 20 A) and the amp-card classes. It leaves out frequency-based
 # AMP_PER_HZ, the multi-signal autoencoder errors and the likely-cause flags (those
 # use intake pressure, GLR, water cut and vibration).
-CURRENT_PREFIXES = ("CURRENT_", "AMP_RATIO_", "off_", "days_since_off", "card_")
+CURRENT_PREFIXES = ("CURRENT_", "AMP_RATIO_", "off_", "days_since_off", "card_", "band_")
 
 
 def select_features(cols, which):
@@ -165,7 +185,7 @@ def select_features(cols, which):
     return keep
 
 
-def prepare(raw, use_ampcard=None):
+def prepare(raw, use_ampcard=None, use_band=None):
     """Raw well frame (wells_data_final.csv schema) -> prepared frame + features.
 
     FAILURE is optional; when present, past failures reset the run-age feature.
@@ -180,8 +200,13 @@ def prepare(raw, use_ampcard=None):
     df = ae.scale_per_well(ae.mark_exclusion(ae.engineer(raw)))
     F = build_features(df)
     F = pd.concat([F, ae.ae_errors(df)], axis=1)
+    meta = load_meta() if use_ampcard is None or use_band is None else {}
     if use_ampcard is None:
-        use_ampcard = load_meta().get("uses_ampcard", False)
+        use_ampcard = meta.get("uses_ampcard", False)
+    if use_band is None:
+        use_band = meta.get("uses_band", False)
+    if use_band:
+        F = pd.concat([F, band_features(df, nb.score(raw))], axis=1)
     card_out = None
     if use_ampcard:
         card_out = ac.classify(raw)
@@ -208,7 +233,7 @@ def score_wells(raw, threshold=None, explain=False, return_cards=False):
     """
     meta = load_meta()
     booster = lgb.Booster(model_file=str(ae.MODEL_DIR / "esp_failure_lgbm.txt"))
-    df, F, card_out = prepare(raw, meta.get("uses_ampcard", False))
+    df, F, card_out = prepare(raw, meta.get("uses_ampcard", False), meta.get("uses_band", False))
     X = F[meta["features"]]
     df["RISK"] = booster.predict(X)
     thr = meta["threshold"] if threshold is None else threshold
@@ -308,6 +333,8 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--no_ampcard", action="store_true",
                     help="leave out the amp-card features (ablation)")
+    ap.add_argument("--no_band", action="store_true",
+                    help="leave out the LSTM normal-current band features (ablation)")
     ap.add_argument("--features", choices=["all", "current", "current_runage"],
                     default="all", help="feature set (ablation); non-default needs --tag")
     ap.add_argument("--no_lstm", action="store_true",
@@ -329,6 +356,8 @@ def main():
     F = add_ae_errors(df, build_features(df))
     if not args.no_ampcard:
         F = pd.concat([F, ampcard_features(df, ac.classify(raw)[0])], axis=1)
+    if not args.no_band:
+        F = add_band_oof(df, F)
     F = F[select_features(F.columns, args.features)]
     feats = list(F.columns)
     print(f"{len(df)} rows | labelled {int(df.Y.notna().sum())} "
@@ -432,7 +461,7 @@ def main():
         "features": feats, "threshold": float(df["THR_LGB"].dropna().unique().mean()),
         "alarm_quantile": args.alarm_quantile, "persist_k": 3, "persist_n": 5,
         "horizon_days": HORIZON, "uses_ampcard": not args.no_ampcard,
-        "cv": metrics["lightgbm"]}, indent=2, default=str))
+        "uses_band": not args.no_band, "cv": metrics["lightgbm"]}, indent=2, default=str))
     print(f"saved {ae.MODEL_DIR / 'esp_failure_lgbm.txt'}; outputs in {out}")
 
 

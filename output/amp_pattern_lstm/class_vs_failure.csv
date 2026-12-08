@@ -1,0 +1,11 @@
+pattern,diagnosis,share_pct,windows,failure_within_30d_pct,failure_lift
+Sawtooth / cycling,Pump-off with automatic restart,2.26,1067,13.9,2.5
+Gradual rise to overload trip,"Heavier fluid (water cut, emulsion) or scale / paraffin",1.29,612,12.1,2.18
+Other,No table pattern matched,21.7,10263,5.6,1.01
+Normal operation,Healthy pump at design rate,57.8,27336,5.4,0.96
+Gradual decline to underload trip,Pump-off: inflow below pump capacity,1.27,599,5.2,0.94
+Erratic high spikes,Sand / solids slugging or intermittent rubbing,2.52,1190,5.2,0.94
+Shutdown (off),Pump off for most of the window,12.73,6020,4.4,0.79
+Erratic spikes & drops (hashy band),Free gas interference,0.16,74,0.0,0.0
+Sharp drop + flat low band,Gas lock or broken shaft / sheared coupling,0.18,86,0.0,0.0
+Sudden high-amp spike & trip,Seized pump / motor or downhole electrical short,0.09,44,0.0,0.0

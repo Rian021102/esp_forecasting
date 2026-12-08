@@ -6,18 +6,21 @@
     "alarm_quantile": 0.98,
     "seed": 42,
     "no_ampcard": false,
+    "no_band": false,
+    "features": "all",
+    "no_lstm": false,
     "tag": ""
   },
   "results": {
     "lightgbm": {
-      "auc": 0.653,
-      "pr_auc": 0.13,
+      "auc": 0.665,
+      "pr_auc": 0.131,
       "base_rate": 0.055,
       "events": 105,
-      "recall_30d": 0.229,
+      "recall_30d": 0.257,
       "median_lead_days": 22.0,
-      "false_alarms_per_well_year": 0.91,
-      "alarm_day_rate_healthy": 0.0403
+      "false_alarms_per_well_year": 0.96,
+      "alarm_day_rate_healthy": 0.0428
     },
     "lstm_classifier": {
       "auc": 0.513,

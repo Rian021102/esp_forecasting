@@ -1,0 +1,12 @@
+pattern,diagnosis,share_pct,windows,failure_within_30d_pct,failure_lift
+Sudden high-amp spike & trip,Seized pump / motor or downhole electrical short,0.1,46,100.0,17.99
+Sharp drop + flat low band,Gas lock or broken shaft / sheared coupling,0.1,48,20.7,3.72
+Sawtooth / cycling,Pump-off with automatic restart,2.26,1069,13.7,2.47
+Gradual rise to overload trip,"Heavier fluid (water cut, emulsion) or scale / paraffin",0.69,325,8.9,1.61
+Gradual decline to underload trip,Pump-off: inflow below pump capacity,0.54,257,8.5,1.52
+Normal operation,Healthy pump at design rate,56.6,26767,5.5,0.98
+Erratic high spikes,Sand / solids slugging or intermittent rubbing,3.56,1683,5.3,0.96
+Other,No table pattern matched,23.12,10934,5.3,0.96
+Shutdown (off),Pump off for most of the window,12.69,6000,4.4,0.79
+Erratic spikes & drops (hashy band),Free gas interference,0.32,150,1.4,0.25
+Periodic / rhythmic swings,Surface power fluctuation or tubing / flowline slugging,0.03,12,0.0,0.0

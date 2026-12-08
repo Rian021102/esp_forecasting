@@ -9,7 +9,8 @@ Usage:
     python src/esp_lstm_ae.py --folds 3 --epochs 20
 
 Outputs (in ../output/lstm_ae/):
-    scores.csv   out-of-fold daily anomaly score, alarms, per-feature error
+    scores.csv   out-of-fold daily anomaly score, alarms, per-feature error, last-day
+                 reconstruction (XHAT_*, scaled units) and healthy residual std (SIG_*)
     events.csv   one row per failure: detected?, lead time (days)
     metrics.json summary vs. two rule baselines
     ../model/esp_lstm_ae.pt  final model trained on all wells
@@ -30,14 +31,21 @@ OUT = ROOT / "output" / "lstm_ae"
 MODEL_DIR = ROOT / "model"
 
 SENSORS = ["CURRENT", "FREQUENCY", "PRESS_INT", "PRESS_DESC",
-           "TEMP_INT", "TEMP_MOT", "VIBRATION"]
-ENGINEERED = ["AMP_RATIO", "AMP_PER_HZ", "PUMP_DP"]
+           "TEMP_INT", "TEMP_MOT", "VIBRATION", "OUT_VOLT"]
+ENGINEERED = ["AMP_RATIO", "AMP_PER_HZ", "PUMP_DP", "LOAD_IDX"]
 CONT = SENSORS + ENGINEERED
 FEATURES = CONT + ["OFF"]
 
 CURRENT_FLOOR = 20.0      # 22% of rows sit exactly here -> treated as "pump off"
 PRE_DAYS, POST_DAYS = 30, 60  # exclusion zone around failures for training
 BASE_LAG, BASE_REF = 30, 60   # rolling baseline: 60 days ending 30 days ago
+# Physics-expected current (SPE-214462 "expected power" idea, pump affinity laws):
+#   I_expected = I_baseline * (f / f_baseline)^N_EXP * (SG / SG_baseline)
+# Theory for the load share of current is N_EXP = 2; on this daily data a within-well fit of
+# current vs frequency changes gives 0.7-0.95 (magnetising current, VSD), so N_EXP is set
+# from the data, like PFA's physics model with "degrees of freedom trained on asset data".
+N_EXP = 0.9
+SG_WATER = 1.0
 
 
 # --------------------------------------------------------------------------- data
@@ -59,6 +67,7 @@ def engineer(df):
     for c in ["TEMP_INT", "TEMP_MOT"]:
         df.loc[df[c] <= 175, c] = np.nan
     df.loc[df["FREQUENCY"] <= 25, "FREQUENCY"] = np.nan
+    df.loc[~(df["OUT_VOLT"] > 0), "OUT_VOLT"] = np.nan   # 0 / missing = not recorded
 
     g = df.groupby("WELL_ID")
     # Pseudo under/overload: current vs. the well's own 30-day running median.
@@ -68,6 +77,14 @@ def engineer(df):
     df["AMP_PER_HZ"] = df["CURRENT"] / df["FREQUENCY"]
     # Pump-developed pressure.
     df["PUMP_DP"] = df["PRESS_DESC"] - df["PRESS_INT"]
+    # Load index = actual / physics-expected current (frequency and fluid density corrected).
+    # < 1: pump draws less than a healthy pump would (gas, broken shaft, wear);
+    # > 1: draws more (sand, drag, restriction, viscosity).
+    sg = (df["BSW"] / 100) * SG_WATER + (1 - df["BSW"] / 100) * 141.5 / (131.5 + df["API"])
+    df["SG_MIX"] = sg
+    f_base = g["FREQUENCY"].transform(lambda s: s.rolling(30, min_periods=5).median())
+    sg_base = df.groupby("WELL_ID")["SG_MIX"].transform(lambda s: s.rolling(30, min_periods=5).median())
+    df["LOAD_IDX"] = df["AMP_RATIO"] / ((df["FREQUENCY"] / f_base) ** N_EXP * (sg / sg_base))
 
     # Mask = value is a real measurement (used to weight the loss).
     for c in CONT:
@@ -215,6 +232,23 @@ def score(model, X, M, device, recent=7):
     return np.concatenate(errs)
 
 
+@torch.no_grad()
+def recon_last(model, X, device):
+    """Reconstruction (scaled units) of the last day of each window: (n, n_feat)."""
+    model.eval()
+    out = [model(torch.from_numpy(X[i:i + 2048]).to(device))[:, -1].cpu().numpy()
+           for i in range(0, len(X), 2048)]
+    return np.concatenate(out)
+
+
+def healthy_sigma(model, X, M, device):
+    """Per-feature std of last-day residuals on healthy windows (scaled units)."""
+    r = X[:, -1] - recon_last(model, X, device)
+    m = M[:, -1] > 0
+    return np.array([r[m[:, j], j].std() if m[:, j].sum() > 10 else 1.0
+                     for j in range(X.shape[2])], dtype=np.float32)
+
+
 def ae_errors(df, ckpt_path=None, device=None):
     """Score every window of a prepared frame (engineer -> mark_exclusion ->
     scale_per_well) with the saved autoencoder. Returns AE_SCORE + ERR_* columns."""
@@ -292,7 +326,9 @@ def main():
     print(f"{len(df)} rows, {len(wells)} wells, {int(df.FAIL_EVENT.sum())} failures, device={device}")
 
     err_cols = ["AE_SCORE"] + [f"ERR_{c}" for c in FEATURES]
-    df[err_cols] = np.nan
+    xhat_cols = [f"XHAT_{c}" for c in FEATURES]
+    sig_cols = [f"SIG_{c}" for c in FEATURES]
+    df[err_cols + xhat_cols + sig_cols] = np.nan
     df["THRESH"] = np.nan
 
     gkf = GroupKFold(n_splits=args.folds)
@@ -309,6 +345,8 @@ def main():
         thr = np.quantile(score(model, Xva, Mva, device)[:, 0], args.quantile)
         Xte, Mte, te_end = windows(df, te_w, args.seq, healthy_only=False)
         df.loc[te_end, err_cols] = score(model, Xte, Mte, device)
+        df.loc[te_end, xhat_cols] = recon_last(model, Xte, device)
+        df.loc[te_end, sig_cols] = np.tile(healthy_sigma(model, Xva, Mva, device), (len(te_end), 1))
         df.loc[df["WELL_ID"].isin(te_w), "THRESH"] = thr
         print(f"    threshold (val healthy q{args.quantile}) = {thr:.4f}")
 
@@ -341,7 +379,8 @@ def main():
     print("error lift (pre-failure alarms vs healthy):\n", drivers.round(2).to_string())
 
     keep = ["DATE", "WELL_ID", "FAILURE", "FAIL_EVENT", "T_TO_FAIL", "EXCLUDED", "OFF",
-            "THRESH", "AE_ALARM", "RULE_AMP_ALARM", "RULE_OFF_ALARM"] + err_cols
+            "THRESH", "AE_ALARM", "RULE_AMP_ALARM", "RULE_OFF_ALARM"] + err_cols \
+        + xhat_cols + sig_cols
     df[keep].to_csv(OUT / "scores.csv", index=False)
     pd.concat(all_ev).to_csv(OUT / "events.csv", index=False)
     (OUT / "metrics.json").write_text(json.dumps(
@@ -355,8 +394,9 @@ def main():
     print("training final model on all wells")
     model = train(Xtr, Mtr, Xva, Mva, args.epochs, device, seed=args.seed, verbose=False)
     thr = float(np.quantile(score(model, Xva, Mva, device)[:, 0], args.quantile))
+    sigma = healthy_sigma(model, Xva, Mva, device)
     torch.save({"state_dict": model.state_dict(), "features": FEATURES, "seq": args.seq,
-                "threshold": thr, "current_floor": CURRENT_FLOOR,
+                "threshold": thr, "sigma": sigma.tolist(), "n_exp": N_EXP, "current_floor": CURRENT_FLOOR,
                 "base_lag": BASE_LAG, "base_ref": BASE_REF}, MODEL_DIR / "esp_lstm_ae.pt")
     print(f"saved {MODEL_DIR / 'esp_lstm_ae.pt'} (threshold {thr:.4f}); outputs in {OUT}")
 
