@@ -66,6 +66,10 @@ GUIDE = """
 | Motor cooling / overheating | motor temp ▲ with normal current | Khalili rules 61–100 |
 | Surface power fluctuation | voltage abnormal + current swings | Khalili rules 201–250, Patri 2014 |
 | Operating change (not a fault) | current moved, load index normal, frequency / density changed | SPE-214462 |
+| Pump losing lift (wear / tubing leak / shaft) | well-test rate ▼ > 15%, intake pressure ▲ > 10% in 30 d | Takács, Gong 2025, SPE-214462 |
+| Production falling, pump degradation likely | well-test rate ▼ > 15%, intake pressure steady | Takács, SPE-214462 |
+| Inflow decline (pump likely not at fault) | well-test rate ▼ > 15%, intake pressure ▼ > 10% | Takács, Gong 2025 |
+| Higher fluid rate (operating change) | current ▲ only, well-test rate ▲ > 15% | Takács, SPE-214462 |
 
 Exclusions follow Gong et al. (2025): e.g. rising motor temperature rules out a broken
 shaft (that is a no-flow / gas-lock sign); rising intake pressure rules out gas lock.

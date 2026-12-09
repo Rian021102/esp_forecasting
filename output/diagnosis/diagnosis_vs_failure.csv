@@ -1,24 +1,26 @@
 diagnosis,days,wells,failure_within_30d_pct,failure_lift
+Production falling at steady intake pressure: pump degradation likely,78,17,37.2,6.73
+"Pump losing lift: wear, tubing leak or shaft failure developing",74,7,33.8,6.12
 Heavier / viscous fluid: emulsion as water cut rises,96,10,29.2,5.28
-Sand / solids slugging or intermittent rubbing (from current pattern only),145,23,24.8,4.5
+Sand / solids slugging or intermittent rubbing (from current pattern only),118,20,23.7,4.3
 Motor cooling problem / overheating,69,4,23.2,4.2
-Readings unlike this well's normal (no fault signature matched),353,25,17.0,3.08
 (Watch status),80,30,15.0,2.72
-Pump wear or tubing leak,18,5,11.1,2.01
+Overload: drawing more than a healthy pump would (cause unconfirmed),100,16,14.0,2.53
 Free gas interference,36,11,11.1,2.01
+Free gas interference (from current pattern only),9,4,11.1,2.01
+Pump wear or tubing leak,18,5,11.1,2.01
 Surface power / supply-voltage fluctuation,19,6,10.5,1.91
-Erratic loading (likely gas; unconfirmed),137,31,9.5,1.72
+Erratic loading (likely gas; unconfirmed),117,29,10.3,1.86
+Readings unlike this well's normal (no fault signature matched),289,23,9.3,1.69
 Pump-off cycling with automatic restart,578,19,8.8,1.6
-Underload: drawing less than a healthy pump would (cause unconfirmed),186,25,8.6,1.56
-Overload: drawing more than a healthy pump would (cause unconfirmed),275,24,7.3,1.32
-Free gas interference (from current pattern only),15,5,6.7,1.21
 Sand / solids or mechanical drag (bearing wear),30,5,6.7,1.21
+Underload: drawing less than a healthy pump would (cause unconfirmed),158,18,5.1,0.92
 (Normal status),34960,88,5.0,0.91
-Gas lock or broken shaft / sheared coupling (from current pattern only),19,3,0.0,0.0
+Inflow decline (reservoir / perforations): pump likely not at fault,46,9,4.3,0.79
+"Higher fluid rate (well test): load follows flow, not a pump fault",57,4,0.0,0.0
 "Gas lock (pump vapour-locked, no flow past motor)",11,4,0.0,0.0
-Broken shaft / sheared coupling,2,2,0.0,0.0
 Discharge restriction: scale / paraffin / partly closed valve,55,5,0.0,0.0
-Pump-off: inflow below pump capacity,4,2,0.0,0.0
-Pump-off cycling with automatic restart (gas-lock cycling),5,1,0.0,0.0
+Broken shaft / sheared coupling,2,2,0.0,0.0
 "Heavier fluid (water cut, emulsion) or scale / paraffin (from current pattern only)",7,2,0.0,0.0
-Pump-off: inflow below pump capacity (from current pattern only),1,1,0.0,0.0
+Pump-off cycling with automatic restart (gas-lock cycling),5,1,0.0,0.0
+Pump-off: inflow below pump capacity,4,2,0.0,0.0

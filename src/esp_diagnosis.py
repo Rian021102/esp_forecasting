@@ -52,6 +52,12 @@ K_ERRATIC = 3.5   # 7-day residual std > K - 0.5 sigma -> ERRATIC
 FREQ_STEP = 0.03  # VSD set-point change: frequency moved > 3% vs 7 days ago
 BSW_RISE = 5.0    # water cut up > 5 points vs 60 days ago
 GLR_HIGH = 1.5    # GLR > 1.5x the well's median
+# Well-test rate and intake-pressure trends (tested out-of-fold on abnormal days, 2026-12-09):
+#   rate down + intake up 26% failure <=30 d (5x base); rate down + intake flat 15%;
+#   rate down + intake down 2%; overload + rate up 0% (209 days).
+RATE_REF_LAG, RATE_REF_WIN = 30, 60   # rate compared with the median of days t-90 .. t-30
+RATE_STEP = 0.15  # well-test BFPD moved > 15% vs that reference
+PIP_STEP = 0.10   # 7-day median intake pressure moved > 10% vs 30 days ago (running days)
 
 NORMAL_PATTERNS = {"Normal operation", "Other", "Shutdown (off)"}
 TRIP_DAYS = 3     # first days off after running: "Tripped", diagnosed from the run before
@@ -173,6 +179,18 @@ def symptoms(raw, eng, vals, k_level=K_LEVEL):
     s["BSW_RISE"] = ((raw["BSW"] - gw["BSW"].shift(60)) > BSW_RISE).fillna(False)
     glr_med = gw["GLR(SCF/BFPD)"].transform("median").replace(0, np.nan)
     s["GLR_HIGH"] = (raw["GLR(SCF/BFPD)"] / glr_med > GLR_HIGH).fillna(False)
+    # Well-test rate vs its own recent level (tests are ~10 days apart: no daily noise).
+    ref = gw["BFPD"].transform(lambda x: x.shift(RATE_REF_LAG)
+                               .rolling(RATE_REF_WIN, min_periods=20).median())
+    s["RATE_CH"] = raw["BFPD"] / ref.replace(0, np.nan) - 1
+    s["RATE_DROP"] = (s["RATE_CH"] < -RATE_STEP).fillna(False)
+    s["RATE_RISE"] = (s["RATE_CH"] > RATE_STEP).fillna(False)
+    # Intake-pressure (sensor) trend on running days: fluid level over the pump.
+    pi = raw["PRESS_INT"].where(eng["OFF"].to_numpy() == 0)
+    pi7 = pi.groupby(wells).transform(lambda x: x.rolling(7, min_periods=4).median())
+    s["PIP_CH"] = pi7 / pi7.groupby(wells).shift(30) - 1
+    s["PIP_UP"] = (s["PIP_CH"] > PIP_STEP).fillna(False)
+    s["PIP_DOWN"] = (s["PIP_CH"] < -PIP_STEP).fillna(False)
     return s
 
 
@@ -271,12 +289,31 @@ def candidates(r):
     if volt in ("ERRATIC", "HIGH", "LOW") and (erratic or pat == "Periodic / rhythmic swings"):
         add("Surface power / supply-voltage fluctuation",
             [f"voltage {volt.lower()}", "current swings"], ["KH_RULES", "PATRI"])
+    # --- production trend from well tests (Takács: rate vs fluid level over the pump)
+    rate = f"well-test rate down {-100 * r['RATE_CH']:.0f}%" if r["RATE_DROP"] else ""
+    if r["RATE_DROP"] and r["PIP_UP"]:
+        add("Pump losing lift: wear, tubing leak or shaft failure developing",
+            [rate, f"intake pressure up {100 * r['PIP_CH']:.0f}% in 30 days (fluid there "
+             "but not lifted)", "current below expected" if low else ""],
+            ["TAKACS", "GONG", "BH"])
+    elif r["RATE_DROP"] and r["PIP_DOWN"]:
+        add("Inflow decline (reservoir / perforations): pump likely not at fault",
+            [rate, f"intake pressure down {-100 * r['PIP_CH']:.0f}% in 30 days (fluid level "
+             "falling)", "current below expected" if low else ""], ["TAKACS", "GONG"])
+    elif r["RATE_DROP"]:
+        add("Production falling at steady intake pressure: pump degradation likely",
+            [rate, "intake pressure steady", "current below expected" if low
+             else "current above expected" if high else ""], ["TAKACS", "BH"])
     # --- current alone (no confirming signal): the current-pattern table diagnosis
     if not out:
         if pat and pat not in NORMAL_PATTERNS:
             from esp_amp_pattern_lstm import DIAGNOSIS
             add(f"{DIAGNOSIS[pat]} (from current pattern only)",
                 [f"current pattern: {pat}"], ["KH_RULES", "ZHAO", "API"])
+        elif high and r["RATE_RISE"]:
+            add("Higher fluid rate (well test): load follows flow, not a pump fault",
+                ["current above expected", f"well-test rate up {100 * r['RATE_CH']:.0f}%"],
+                ["TAKACS", "BH"])
         elif high:
             add("Overload: drawing more than a healthy pump would (cause unconfirmed)",
                 ["current above expected", "no confirming pressure / vibration signal"],
@@ -339,6 +376,9 @@ def diagnose_frame(raw, eng, rec, vals, sym, pattern):
         s_ = status(r)
         st.append(s_)
         c = candidates(r) if s_ in ("Abnormal", "Watch", "Tripped", "Operating change") else []
+        if (s_ == "Abnormal" and c and c[0][0].startswith("Higher fluid rate")
+                and not r["AE_ALARM"]):
+            s_ = st[-1] = "Operating change"   # the rate rise explains the current
         if s_ == "Tripped" and not c:
             c = [("Trip after abnormal running (pattern: " + str(r["PATTERN"]) + ")",
                   "pump stopped after the current pattern shown", "")]

@@ -526,3 +526,50 @@ I'll save it the same way as your earlier sessions: a conversation note in `docs
 ## Claude — 2026-12-08T08:24
 
 The earlier notes are readable transcripts exported from the session log, so I'll do the same for today, with a "where we left off" summary at the top. First I'll find today's session log.
+
+## Claude — 2026-12-08T08:25
+Everything from today is saved (this file, `docs/literature_notes.md`, `Literature/`, and project memory). Nothing is committed yet. Should I commit today's work now as a safe checkpoint?
+
+## You — 2026-12-08T08:25
+Let me do it
+
+## Claude — 2026-12-08T08:25
+Sure, go ahead. Three things to watch when you stage:
+
+- **`__pycache__/` files** show up as modified and untracked. You'll probably want to leave them out, or add `__pycache__/` to `.gitignore`.
+- **`Literature/spe-214462-ms-bkr-licensed.pdf`** is a licensed Baker Hughes copy. If this repo is pushed anywhere public, leave it out; the other three PDFs are open access (CC BY).
+- **`risk_app.py` → `esp_app.py`** is already staged as a rename (I used `git mv`). Commit it together with the new content of `esp_app.py`.
+
+The new and changed code is in `src/esp_diagnosis.py`, `src/esp_lstm_ae.py`, `esp_app.py` and `docs/`. The retrained `model/esp_lstm_ae.pt` is needed for the app to run.
+
+## You — 2026-12-08T08:27
+what is the new name for the streamlit app?
+
+## Claude — 2026-12-08T08:27
+The app is now **`esp_app.py`** (it used to be `risk_app.py`). It's in the project root, and you start it with:
+
+```
+streamlit run esp_app.py
+```
+
+---
+
+# Continued 2026-12-09: well-test rate + intake-pressure trend rules
+
+`src/esp_diagnosis.py`: new context flags in `symptoms()` (`RATE_CH`/`RATE_DROP`/`RATE_RISE`:
+well-test BFPD vs median of days t-90..t-30, ±15%; `PIP_CH`/`PIP_UP`/`PIP_DOWN`: 7-day median
+sensor intake pressure vs 30 days ago, ±10%, running days only) and four rules in `candidates()`:
+
+| Rule | Abnormal days | Wells | Failure ≤30 d | Lift |
+|---|---|---|---|---|
+| Production falling at steady intake pressure: pump degradation likely | 78 | 17 | 37.2% | 6.7× |
+| Pump losing lift: wear, tubing leak or shaft failure (rate ▼, intake ▲) | 74 | 7 | 33.8% | 6.1× |
+| Inflow decline, pump likely not at fault (rate ▼, intake ▼) | 46 | 9 | 4.3% | 0.8× |
+| Higher fluid rate: load follows flow (overload + rate ▲) → status Operating change unless AE alarm | 57 | 4 | 0% | 0 |
+
+Effect: "Readings unlike this well's normal" 353 → 289 days (lift 3.1× → 1.7×), "Underload
+(unconfirmed)" 1.6× → 0.9×: the failures moved into the specific rules. Recall unchanged
+(26% of 105 failures, median 16 days ahead); healthy abnormal episodes 2.05 → 2.0 per well-year.
+Wellhead-pressure rise tested and dropped (no lift).
+Caveat: the 15% / 10% thresholds were chosen on the same data, and the two top rules rest on
+7-17 wells: treat the lifts as optimistic.
